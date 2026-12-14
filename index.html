@@ -1,0 +1,104 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Kalkulator Sesi Badminton</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+    :root { color-scheme: dark; background: #0f172a; }
+    body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f8fafc; padding-block: 16px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); max-width: 520px; margin: auto; box-sizing: border-box; }
+    .card { background: #1e293b; padding: 18px; border-radius: 12px; border: 1px solid #334155; margin-bottom: 14px; }
+    h2 { margin: 0 0 4px 0; color: #38bdf8; font-size: 1.2rem; }
+    label { display: block; font-size: 0.85rem; color: #94a3b8; margin-top: 10px; }
+    input, select { width: 100%; padding: 9px; margin-top: 4px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 0.95rem; box-sizing: border-box; }
+    .row { gap: 12px; display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid #334155; font-size: 0.95rem; }
+    .row:last-child { border-bottom: none; }
+    .profit { font-size: 1.15rem; font-weight: bold; color: #4ade80; }
+    .btn { width: 100%; padding: 10px; margin-top: 12px; background: #2563eb; color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; }
+    textarea { width: 100%; height: 110px; margin-top: 10px; background: #0f172a; color: #e2e8f0; border: 1px solid #475569; border-radius: 8px; padding: 8px; font-size: 0.85rem; box-sizing: border-box; }
+  </style>
+
+  <div class="card">
+    <h2>🏸 Kalkulator Sesi Badminton</h2>
+    <label for="courtCost">Sewa Gelanggang (RM)</label>
+    <input type="number" id="courtCost" value="35" step="0.5" oninput="kira()">
+
+    <label for="shuttleQty">Bilangan Bulu Tangkis Digunakan</label>
+    <input type="number" id="shuttleQty" value="5" min="0" oninput="kira()">
+
+    <label for="shuttleRate">Kos Sebiji Bulu Tangkis (RM)</label>
+    <input type="number" id="shuttleRate" value="2.00" step="0.10" oninput="kira()">
+
+    <label for="totalPax">Jumlah Pemain Hadir (Termasuk Adam)</label>
+    <input type="number" id="totalPax" value="8" min="2" oninput="kira()">
+
+    <label for="adamPay">Status Bayaran Adam (Penganjur)</label>
+    <select id="adamPay" onchange="kira()">
+      <option value="free">Adam Main Percuma (Kutip dari kawan sahaja)</option>
+      <option value="pay">Adam Bayar Sama Rata</option>
+    </select>
+
+    <label for="feePerPax">Yuran Kutipan Seorang (RM)</label>
+    <input type="number" id="feePerPax" value="8.00" step="0.50" oninput="kira()">
+
+    <label for="drinkCost">Jumlah Kos Minuman Disediakan (RM)</label>
+    <input type="number" id="drinkCost" value="4.50" step="0.10" oninput="kira()">
+
+    <label for="extraDrinkSales">Jualan Air Tin Tambahan (Jika Jual Asing, RM)</label>
+    <input type="number" id="extraDrinkSales" value="0" step="0.50" oninput="kira()">
+  </div>
+
+  <div class="card">
+    <div class="row"><span>Jumlah Modal (Court + Shuttle + Air):</span><strong id="totalModal">RM 0.00</strong></div>
+    <div class="row"><span>Jumlah Kutipan (<span id="payingCount">7</span> pembayar):</span><strong id="totalCollect" style="color:#38bdf8;">RM 0.00</strong></div>
+    <div class="row"><span>Untung Bersih Adam:</span><span class="profit" id="netProfit">RM 0.00</span></div>
+    <textarea id="waMsg" readonly></textarea>
+    <button class="btn" id="copyBtn" onclick="salinTeks()">Salin Mesej Kutipan WhatsApp</button>
+  </div>
+
+  <script>
+    function kira() {
+      const court = parseFloat(document.getElementById('courtCost').value) || 0;
+      const shuttle = (parseFloat(document.getElementById('shuttleQty').value) || 0) * (parseFloat(document.getElementById('shuttleRate').value) || 0);
+      const pax = parseInt(document.getElementById('totalPax').value) || 2;
+      const adamFree = document.getElementById('adamPay').value === 'free';
+      const fee = parseFloat(document.getElementById('feePerPax').value) || 0;
+      const drinkCost = parseFloat(document.getElementById('drinkCost').value) || 0;
+      const extraSales = parseFloat(document.getElementById('extraDrinkSales').value) || 0;
+
+      const payers = adamFree ? Math.max(1, pax - 1) : pax;
+      const modal = court + shuttle + drinkCost;
+      const kutipan = (payers * fee) + extraSales;
+      const untung = kutipan - modal;
+
+      document.getElementById('payingCount').innerText = payers;
+      document.getElementById('totalModal').innerText = 'RM ' + modal.toFixed(2);
+      document.getElementById('totalCollect').innerText = 'RM ' + kutipan.toFixed(2);
+      const profitEl = document.getElementById('netProfit');
+      profitEl.innerText = 'RM ' + untung.toFixed(2);
+      profitEl.style.color = untung >= 0 ? '#4ade80' : '#f87171';
+
+      document.getElementById('waMsg').value =
+        `🏸 *BADMINTON SESSION*\n` +
+        `• Pemain: ${pax} orang\n` +
+        `• Yuran: *RM${fee.toFixed(2)} / pax* (termasuk court, shuttle & air)\n` +
+        `• Boleh transfer sebelum game mula. Terima kasih geng!`;
+    }
+    function salinTeks() {
+      const box = document.getElementById('waMsg');
+      const btn = document.getElementById('copyBtn');
+      const show = t => {
+        btn.textContent = t;
+        setTimeout(() => btn.textContent = 'Salin Mesej Kutipan WhatsApp', 2500);
+      };
+      const fallback = () => {
+        box.focus();
+        box.select();
+        let ok = false;
+        try { ok = document.execCommand('copy'); } catch (e) {}
+        show(ok ? 'Mesej WhatsApp disalin!' : 'Teks dipilih, tekan Salin');
+      };
+      if (!navigator.clipboard) return fallback();
+      navigator.clipboard.writeText(box.value).then(() => show('Mesej WhatsApp disalin!'), fallback);
+    }
+    kira();
+  </script>
+
+</body></html>
